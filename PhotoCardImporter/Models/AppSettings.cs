@@ -39,6 +39,23 @@ public sealed class AppSettings
     public bool PreferDcimFolder { get; set; } = true;
 
     public int DebounceMs { get; set; } = 2000;
+
+    public UpdateSettings Updates { get; set; } = new();
+}
+
+public sealed class UpdateSettings
+{
+    // When a card is inserted, check GitHub for a newer release and prompt if available.
+    public bool CheckOnInsert { get; set; } = true;
+
+    // Throttle checks so we don't hit GitHub on every insert.
+    public int MinHoursBetweenChecks { get; set; } = 12;
+
+    // Persisted timestamp of the last check.
+    public DateTimeOffset? LastCheckedUtc { get; set; }
+
+    // If user chooses "skip this version", store it here.
+    public string? SkippedVersion { get; set; }
 }
 
 public sealed class FolderScheme

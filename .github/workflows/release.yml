@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+
+      - name: Generate icon (optional)
+        shell: pwsh
+        run: |
+          if (Test-Path ".\assets\AppIcon.png") {
+            pwsh -ExecutionPolicy Bypass -File .\tools\make-icon.ps1
+          } else {
+            Write-Host "No assets\AppIcon.png found; skipping icon generation."
+          }
+
+      - name: Publish app
+        run: dotnet publish .\PhotoCardImporter\PhotoCardImporter.csproj -c Release -r win-x64 /p:SelfContained=true
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          & $iscc .\installer\PhotoCardImporter.iss
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/PhotoCardImporter-Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

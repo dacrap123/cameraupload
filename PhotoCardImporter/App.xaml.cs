@@ -19,6 +19,7 @@ public partial class App : System.Windows.Application
     private IDialogService? _dialogService;
     private DriveWatcherService? _driveWatcher;
     private TrayIconService? _tray;
+    private UpdateService? _updates;
 
     private AppSettings? _settings;
     private MainViewModel? _mainVm;
@@ -38,6 +39,7 @@ public partial class App : System.Windows.Application
         var scanner = new MediaScannerService(_logger);
         var importer = new ImportService(_logger);
         var deleter = new DeleteService(_logger);
+        _updates = new UpdateService(_logger);
 
         _mainVm = new MainViewModel(_logger, _settingsService, _dialogService, scanner, importer, deleter, _settings);
         _mainWindow = new MainWindow { DataContext = _mainVm };
@@ -71,6 +73,9 @@ public partial class App : System.Windows.Application
                     else
                         _tray?.ShowBalloon("Card detected", $"{drive.DriveLetter} {drive.VolumeLabel}".Trim());
                 });
+
+                // Update check (throttled) on insert.
+                _ = Task.Run(() => CheckForUpdatesOnInsertAsync(), CancellationToken.None);
             }
             catch (Exception ex)
             {
@@ -176,5 +181,59 @@ public partial class App : System.Windows.Application
     {
         try { _driveWatcher?.Dispose(); } catch { }
         try { _tray?.Dispose(); } catch { }
+    }
+
+    private async Task CheckForUpdatesOnInsertAsync()
+    {
+        if (_logger is null || _settingsService is null || _dialogService is null || _updates is null || _settings is null)
+            return;
+
+        if (!_settings.Updates.CheckOnInsert)
+            return;
+
+        var now = DateTimeOffset.UtcNow;
+        var last = _settings.Updates.LastCheckedUtc;
+        if (last.HasValue && (now - last.Value).TotalHours < _settings.Updates.MinHoursBetweenChecks)
+            return;
+
+        _settings.Updates.LastCheckedUtc = now;
+        try { _settingsService.Save(_settings); } catch { }
+
+        var info = await _updates.CheckGitHubLatestReleaseAsync("dacrap123", "cameraupload", CancellationToken.None).ConfigureAwait(false);
+        if (info is null)
+            return;
+
+        var current = _updates.GetCurrentVersion();
+        if (info.Version <= current)
+            return;
+
+        if (!string.IsNullOrWhiteSpace(_settings.Updates.SkippedVersion) &&
+            string.Equals(_settings.Updates.SkippedVersion, info.Tag, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        await Dispatcher.InvokeAsync(async () =>
+        {
+            var msg =
+                $"A new version is available: {info.Tag}{Environment.NewLine}" +
+                $"You have: v{current}{Environment.NewLine}{Environment.NewLine}" +
+                $"Do you want to download and install the update now?";
+
+            var yes = _dialogService.Confirm("Update available", msg);
+            if (!yes)
+                return;
+
+            try
+            {
+                _tray?.ShowBalloon("Photo Card Importer", "Downloading update…");
+                var path = await _updates.DownloadAsync(info.DownloadUrl, info.AssetName, CancellationToken.None).ConfigureAwait(false);
+                _updates.LaunchInstallerAndExit(path);
+                ExitApp();
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("Update download/launch failed.", ex);
+                _dialogService.ShowError("Update failed", ex.Message);
+            }
+        });
     }
 }

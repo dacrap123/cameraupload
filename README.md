@@ -73,6 +73,25 @@ Custom icon:
   - `powershell -ExecutionPolicy Bypass -File .\tools\make-icon.ps1`
   This generates `PhotoCardImporter\assets\AppIcon.ico`, which the installer uses automatically.
 
+## Updates (GitHub Releases)
+
+The app can prompt to update when a card is inserted. It checks the latest GitHub Release:
+- Repo: `dacrap123/cameraupload`
+- API: `https://api.github.com/repos/dacrap123/cameraupload/releases/latest`
+
+To publish an update:
+1) Bump the version in `PhotoCardImporter/PhotoCardImporter/PhotoCardImporter.csproj` (`<Version>`)
+2) Create a git tag like `v1.0.1`
+3) Push the tag to GitHub:
+
+```powershell
+cd PhotoCardImporter
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+GitHub Actions builds `dist/PhotoCardImporter-Setup.exe` and attaches it to a Release automatically.
+
 ## Settings, Logs, Startup
 
 - Settings: `%APPDATA%\PhotoCardImporter\settings.json`
