@@ -1,0 +1,19 @@
+# Build outputs
+**/bin/
+**/obj/
+dist/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Logs/settings from local runs (app writes to AppData; keep repo clean anyway)
+*.log
+

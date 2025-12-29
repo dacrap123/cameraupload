@@ -1,0 +1,167 @@
+<Window x:Class="PhotoCardImporter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:PhotoCardImporter.Converters"
+        mc:Ignorable="d"
+        Title="Photo Card Importer"
+        Width="780"
+        Height="560"
+        MinWidth="680"
+        MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <conv:ByteSizeConverter x:Key="ByteSize"/>
+        <conv:IntToBoolConverter x:Key="IntToBool"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+        <conv:BoolToVisibilityConverter x:Key="InvertBool" Invert="True"/>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="{StaticResource SoftGradientBrush}" CornerRadius="14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="16">
+                    <DockPanel LastChildFill="False">
+                        <Button DockPanel.Dock="Right" Content="Settings" Command="{Binding OpenSettingsCommand}"
+                                Style="{StaticResource SecondaryButton}"/>
+                        <TextBlock Text="Import" FontSize="18" FontWeight="SemiBold"/>
+                    </DockPanel>
+
+                    <TextBlock Text="{Binding StatusText}" Margin="0,12,0,0" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding DriveDisplay}" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+
+                    <TextBlock Text="Card details" Style="{StaticResource FieldLabel}" Margin="0,16,0,0"/>
+                    <TextBlock Text="{Binding ScanRoot}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding ScanCount, StringFormat=Files: {0}}" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text="{Binding ScanTotalBytes, Converter={StaticResource ByteSize}, StringFormat=Size: {0}}" Foreground="{StaticResource MutedBrush}"/>
+
+                    <TextBlock Text="Destination" Style="{StaticResource FieldLabel}" Margin="0,16,0,0"/>
+                    <TextBox Text="{Binding DestinationFolder, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Content="Browse…" Margin="0,8,0,0"
+                            Command="{Binding BrowseDestinationCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                    <CheckBox Margin="0,10,0,0"
+                              Content="Remember destination"
+                              IsChecked="{Binding RememberDestination}"/>
+
+                    <TextBlock Text="Selection" Style="{StaticResource FieldLabel}" Margin="0,16,0,0"/>
+                    <TextBlock Text="{Binding SelectionSummary}"/>
+
+                    <TextBlock Text="Progress" Style="{StaticResource FieldLabel}" Margin="0,16,0,0"/>
+                    <ProgressBar Height="10" Minimum="0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"/>
+                    <TextBlock Text="{Binding ProgressText}" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding CurrentFileText}" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"/>
+
+                    <TextBlock Text="Summary" Style="{StaticResource FieldLabel}" Margin="0,16,0,0"/>
+                    <TextBlock Text="{Binding SummaryText}" TextWrapping="Wrap"/>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="View log" Margin="0,0,8,0" Command="{Binding ViewLogCommand}"
+                                Style="{StaticResource SecondaryButton}" MinWidth="0"/>
+                        <Button Grid.Column="1" Content="Copy summary" Command="{Binding CopySummaryCommand}"
+                                Style="{StaticResource SecondaryButton}" MinWidth="0"/>
+                    </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,12">
+                    <TextBlock TextWrapping="Wrap"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="11"
+                               Text="&quot;A program for my mom that will never change the way she gets her pictures from her camera&quot; - Your loving son Erik"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Margin="16,0,0,0" Background="White" CornerRadius="14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+            <Grid Margin="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <StackPanel>
+                        <TextBlock Text="Preview" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding PreviewSubtitle}" Margin="0,4,0,0" Foreground="{StaticResource MutedBrush}"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Select all" Margin="0,0,8,0" Command="{Binding SelectAllCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Clear" Margin="0,0,12,0" Command="{Binding SelectNoneCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Import selected" Command="{Binding ImportCommand}"
+                                Style="{StaticResource PrimaryButton}"
+                                IsEnabled="{Binding SelectedCount, Converter={StaticResource IntToBool}}"/>
+                    </StackPanel>
+                </DockPanel>
+
+                <DockPanel Grid.Row="1" Margin="0,12,0,0" LastChildFill="False">
+                    <TextBlock Text="{Binding SelectionSummary}" Foreground="{StaticResource MutedBrush}"/>
+                    <Button DockPanel.Dock="Right" Content="Cancel" Command="{Binding CancelCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="2" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding MediaItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel IsItemsHost="True" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="200" Margin="6" Background="White" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                                    <Grid Margin="10">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="120"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Grid.Row="0" Background="#111827" CornerRadius="8" ClipToBounds="True">
+                                            <Grid>
+                                                <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
+                                                <Border Background="#111827" Padding="6,3" CornerRadius="6"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                                        Visibility="{Binding IsVideo, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="VIDEO" Foreground="White" FontWeight="SemiBold" FontSize="10"/>
+                                                </Border>
+                                                <TextBlock Text="No preview"
+                                                           Foreground="#9CA3AF"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Visibility="{Binding IsPhoto, Converter={StaticResource InvertBool}}"/>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                            <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding FolderName}" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <CheckBox Margin="0,8,0,0" Content="Import" IsChecked="{Binding IsSelected}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="3" Margin="0,12,0,0" Foreground="{StaticResource MutedBrush}"
+                           Text="Tip: Use Select all/Clear, then uncheck individual photos you don't want."/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

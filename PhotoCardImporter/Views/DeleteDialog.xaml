@@ -1,0 +1,34 @@
+<Window x:Class="PhotoCardImporter.Views.DeleteDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Delete originals?"
+        Width="520"
+        Height="240"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="SingleBorderWindow">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" FontSize="18" FontWeight="SemiBold" Text="Delete originals from the card?"/>
+
+        <StackPanel Grid.Row="1" Margin="0,12,0,12">
+            <TextBlock x:Name="DriveText" FontSize="14" TextWrapping="Wrap"/>
+            <Border Margin="0,12,0,0" Padding="12" Background="#12B91C1C" BorderBrush="#33B91C1C" BorderThickness="1" CornerRadius="8">
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="#B91C1C"
+                           Text="Warning: This removes the original files from the card. Only files that were successfully copied and verified will be deleted."/>
+            </Border>
+        </StackPanel>
+
+        <DockPanel Grid.Row="2">
+            <Button DockPanel.Dock="Left" Content="Cancel" Padding="16,7" IsCancel="True" Style="{StaticResource SecondaryButton}"/>
+            <Button DockPanel.Dock="Right" Content="Delete originals" Padding="16,7" IsDefault="True" Click="Delete_Click"
+                    Style="{StaticResource DangerButton}"/>
+        </DockPanel>
+    </Grid>
+</Window>
